@@ -1,0 +1,24 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+    <Folder Name="/src/">
+        <Project Path="src/TeacherManagement.Domain/TeacherManagement.Domain.csproj" />
+        <Project Path="src/TeacherManagement.Application/TeacherManagement.Application.csproj" />
+        <Project Path="src/TeacherManagement.EntityFrameworkCore/TeacherManagement.EntityFrameworkCore.csproj" />
+        <Project Path="src/TeacherManagement.Web/TeacherManagement.Web.csproj" />
+        <Project Path="src/TeacherManagement.Domain.Shared/TeacherManagement.Domain.Shared.csproj" />
+        <Project Path="src/TeacherManagement.Application.Contracts/TeacherManagement.Application.Contracts.csproj" />
+        <Project Path="src/TeacherManagement.HttpApi/TeacherManagement.HttpApi.csproj" />
+        <Project Path="src/TeacherManagement.HttpApi.Client/TeacherManagement.HttpApi.Client.csproj" />
+        <Project Path="src/TeacherManagement.DbMigrator/TeacherManagement.DbMigrator.csproj" />
+    </Folder>
+    <Folder Name="/test/">
+        <Project Path="test/TeacherManagement.Application.Tests/TeacherManagement.Application.Tests.csproj" />
+        <Project Path="test/TeacherManagement.Web.Tests/TeacherManagement.Web.Tests.csproj" />
+        <Project Path="test/TeacherManagement.EntityFrameworkCore.Tests/TeacherManagement.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/TeacherManagement.TestBase/TeacherManagement.TestBase.csproj" />
+        <Project Path="test/TeacherManagement.Domain.Tests/TeacherManagement.Domain.Tests.csproj" />
+        <Project Path="test/TeacherManagement.HttpApi.Client.ConsoleTestApp/TeacherManagement.HttpApi.Client.ConsoleTestApp.csproj" />
+    </Folder>
+</Solution>

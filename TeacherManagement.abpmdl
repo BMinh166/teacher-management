@@ -1,0 +1,118 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.LeptonXLiteTheme": {
+      "version": "6.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.Account": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.OpenIddict": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.Identity": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.TenantManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    },
+    "Volo.Abp.BlobStoring.Database": {
+      "version": "11.0.0",
+      "isInstalled": true,
+      "creationTime": "12/25/2026 02:58:50 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "TeacherManagement.Application": {
+      "path": "src/TeacherManagement.Application/TeacherManagement.Application.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.Application.Tests": {
+      "path": "test/TeacherManagement.Application.Tests/TeacherManagement.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "TeacherManagement.Domain.Shared": {
+      "path": "src/TeacherManagement.Domain.Shared/TeacherManagement.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.Application.Contracts": {
+      "path": "src/TeacherManagement.Application.Contracts/TeacherManagement.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.HttpApi": {
+      "path": "src/TeacherManagement.HttpApi/TeacherManagement.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.HttpApi.Client": {
+      "path": "src/TeacherManagement.HttpApi.Client/TeacherManagement.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.Web": {
+      "path": "src/TeacherManagement.Web/TeacherManagement.Web.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.Web.Tests": {
+      "path": "test/TeacherManagement.Web.Tests/TeacherManagement.Web.Tests.abppkg",
+      "folder": "test"
+    },
+    "TeacherManagement.EntityFrameworkCore.Tests": {
+      "path": "test/TeacherManagement.EntityFrameworkCore.Tests/TeacherManagement.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "TeacherManagement.EntityFrameworkCore": {
+      "path": "src/TeacherManagement.EntityFrameworkCore/TeacherManagement.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.TestBase": {
+      "path": "test/TeacherManagement.TestBase/TeacherManagement.TestBase.abppkg",
+      "folder": "test"
+    },
+    "TeacherManagement.Domain.Tests": {
+      "path": "test/TeacherManagement.Domain.Tests/TeacherManagement.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "TeacherManagement.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/TeacherManagement.HttpApi.Client.ConsoleTestApp/TeacherManagement.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "TeacherManagement.DbMigrator": {
+      "path": "src/TeacherManagement.DbMigrator/TeacherManagement.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "TeacherManagement.Domain": {
+      "path": "src/TeacherManagement.Domain/TeacherManagement.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}
