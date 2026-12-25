@@ -15,7 +15,7 @@ public class TeacherManagementBrandingProvider : DefaultBrandingProvider
         _localizer = localizer;
     }
 
-    public override string AppName => _localizer["AppName"];
+    public override string AppName => _localizer["Menu:TeacherManagement"];
 
     public override string? LogoUrl => "~/images/logo/leptonxlite/logo-light-thumbnail.png";
 

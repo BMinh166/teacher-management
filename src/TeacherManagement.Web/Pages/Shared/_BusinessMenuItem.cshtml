@@ -1,0 +1,19 @@
+﻿@model Volo.Abp.UI.Navigation.ApplicationMenuItem
+@if (!string.IsNullOrEmpty(Model.Url))
+{
+    <li><a class="dropdown-item @(Model.IsDisabled ? "disabled" : null)"
+           href="@(Model.IsDisabled ? null : Url.Content(Model.Url))" target="@Model.Target"
+           aria-disabled="@(Model.IsDisabled ? "true" : null)">@Model.DisplayName</a></li>
+}
+else if (Model.Items.Count > 0 && !Model.IsDisabled)
+{
+    <li><span class="dropdown-header">@Model.DisplayName</span></li>
+}
+
+@if (!Model.IsDisabled)
+{
+    @foreach (var child in Model.Items)
+    {
+        <partial name="_BusinessMenuItem" model="child" />
+    }
+}

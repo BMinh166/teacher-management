@@ -1,7 +1,9 @@
 using Riok.Mapperly.Abstractions;
 using Volo.Abp.Mapperly;
 using TeacherManagement.Authors;
+using TeacherManagement.Teachers;
 using TeacherManagement.Books;
+using TeacherManagement.Students;
 
 namespace TeacherManagement;
 
@@ -45,4 +47,34 @@ public partial class TeacherManagementAuthorToAuthorExcelDtoMapper : MapperBase<
     public override partial AuthorExcelDto Map(Author source);
 
     public override partial void Map(Author source, AuthorExcelDto destination);
+}
+
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class TeacherManagementTeacherToTeacherDtoMapper : MapperBase<Teacher, TeacherDto>
+{
+    public override partial TeacherDto Map(Teacher source);
+    public override partial void Map(Teacher source, TeacherDto destination);
+}
+
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class TeacherManagementCreateUpdateTeacherDtoToTeacherMapper :
+    MapperBase<CreateUpdateTeacherDto, Teacher>
+{
+    public override partial Teacher Map(CreateUpdateTeacherDto source);
+    public override partial void Map(CreateUpdateTeacherDto source, Teacher destination);
+}
+
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class TeacherManagementStudentToStudentDtoMapper : MapperBase<Student, StudentDto>
+{
+    public override partial StudentDto Map(Student source);
+    public override partial void Map(Student source, StudentDto destination);
+}
+
+[Mapper(RequiredMappingStrategy = RequiredMappingStrategy.Target)]
+public partial class TeacherManagementCreateStudentDtoToStudentMapper :
+    MapperBase<CreateUpdateStudentDto, Student>
+{
+    public override partial Student Map(CreateUpdateStudentDto source);
+    public override partial void Map(CreateUpdateStudentDto source, Student destination);
 }

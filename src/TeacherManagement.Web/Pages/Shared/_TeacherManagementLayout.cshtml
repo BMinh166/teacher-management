@@ -1,0 +1,128 @@
+﻿@using System.Globalization
+@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Http.Extensions
+@using Microsoft.Extensions.Localization
+@using TeacherManagement.Localization
+@using TeacherManagement.Web.Menus
+@using Volo.Abp.AspNetCore.Mvc.AntiForgery
+@using Volo.Abp.Localization
+@using Volo.Abp.UI.Navigation
+@using Volo.Abp.Users
+@inject IAbpAntiForgeryManager AntiForgeryManager
+@inject ICurrentUser CurrentUser
+@inject ILanguageProvider LanguageProvider
+@inject IMenuManager MenuManager
+@inject IStringLocalizer<TeacherManagementResource> L
+@{
+    AntiForgeryManager.SetCookie();
+
+    var culture = CultureInfo.CurrentUICulture;
+    var languages = await LanguageProvider.GetLanguagesAsync();
+    var returnUrl = Context.Request.GetEncodedPathAndQuery();
+    var mainMenu = await MenuManager.GetAsync(StandardMenus.Main);
+    var teachers = mainMenu.GetMenuItemOrNull(TeacherManagementMenus.Teachers);
+    var administration = mainMenu.GetMenuItemOrNull("Abp.Application.Main.Administration");
+    var userMenu = await MenuManager.GetAsync(StandardMenus.User);
+    var brand = L["Menu:TeacherManagement"].Value;
+    var title = ViewBag.PageTitle as string;
+}
+<!DOCTYPE html>
+<html lang="@culture.Name" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(title is null || title == brand ? brand : $"{title} | {brand}")</title>
+    <abp-style-bundle name="TeacherManagement.Business" />
+    @await RenderSectionAsync("styles", required: false)
+</head>
+<body class="tm-business">
+    <header class="tm-topbar">
+        <nav class="tm-container navbar navbar-expand-md" aria-label="@brand">
+            <a asp-page="/Index" class="navbar-brand">@brand</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#BusinessNavigation"
+                    aria-controls="BusinessNavigation" aria-expanded="false" aria-label="@brand">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="BusinessNavigation">
+                <ul class="navbar-nav me-auto">
+                    @if (teachers is not null)
+                    {
+                        var isTeacherPage = ViewContext.RouteData.Values["page"] is string page && page.StartsWith("/Teachers/", StringComparison.Ordinal);
+                        <li class="nav-item">
+                            <a class="nav-link @(isTeacherPage ? "active" : null)" aria-current="@(isTeacherPage ? "true" : null)"
+                               href="@Url.Content(teachers.Url!)">@teachers.DisplayName</a>
+                        </li>
+                    }
+                    @if (administration is { Items.Count: > 0 })
+                    {
+                        <li class="nav-item dropdown">
+                            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @administration.DisplayName
+                            </button>
+                            <ul class="dropdown-menu">
+                                @foreach (var item in administration.Items)
+                                {
+                                    <partial name="_BusinessMenuItem" model="item" />
+                                }
+                            </ul>
+                        </li>
+                    }
+                </ul>
+                <ul class="navbar-nav">
+                    @if (languages.Count > 1)
+                    {
+                        <li class="nav-item dropdown">
+                            <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa fa-globe" aria-hidden="true"></i>
+                                @(languages.FirstOrDefault(language => language.CultureName == culture.Name)?.DisplayName ?? culture.NativeName)
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end tm-language-menu">
+                                @foreach (var language in languages)
+                                {
+                                    var switchUrl = Url.Content("~/Abp/Languages/Switch") + QueryString.Create(new Dictionary<string, string?>
+                                    {
+                                        ["culture"] = language.CultureName,
+                                        ["uiCulture"] = language.UiCultureName,
+                                        ["returnUrl"] = returnUrl
+                                    });
+                                    <li><a class="dropdown-item" href="@switchUrl" lang="@language.UiCultureName"
+                                           aria-current="@(language.CultureName == culture.Name ? "true" : null)">@language.DisplayName</a></li>
+                                }
+                            </ul>
+                        </li>
+                    }
+                    @if (CurrentUser.IsAuthenticated && userMenu.Items.Count > 0)
+                    {
+                        <li class="nav-item dropdown">
+                            <button class="nav-link dropdown-toggle tm-account" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fa fa-user" aria-hidden="true"></i> @CurrentUser.UserName
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                @foreach (var item in userMenu.Items)
+                                {
+                                    <partial name="_BusinessMenuItem" model="item" />
+                                }
+                            </ul>
+                        </li>
+                    }
+                    else if (!CurrentUser.IsAuthenticated)
+                    {
+                        <li class="nav-item"><a class="nav-link" href="@Url.Content("~/Account/Login")">@L["Login"]</a></li>
+                    }
+                </ul>
+            </div>
+        </nav>
+    </header>
+    <main class="tm-container tm-main">
+        @RenderBody()
+    </main>
+    <abp-script-bundle name="TeacherManagement.Business" />
+    @await Component.InvokeAsync("AbpApplicationPath")
+    <script src="~/Abp/ApplicationLocalizationScript?cultureName=@Uri.EscapeDataString(culture.Name)"></script>
+    <script src="~/Abp/ApplicationConfigurationScript"></script>
+    <script src="~/Abp/ServiceProxyScript"></script>
+    @await RenderSectionAsync("scripts", required: false)
+</body>
+</html>
+
+

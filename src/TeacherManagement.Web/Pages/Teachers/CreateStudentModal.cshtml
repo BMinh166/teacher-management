@@ -1,0 +1,37 @@
+﻿@page
+@using Microsoft.Extensions.Localization
+@using TeacherManagement.Localization
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@model TeacherManagement.Web.Pages.Teachers.CreateStudentModalModel
+@inject IStringLocalizer<TeacherManagementResource> L
+@{
+    Layout = null;
+}
+<form method="post" asp-page="/Teachers/CreateStudentModal">
+    <abp-modal>
+        <abp-modal-header title="@L["NewStudent"].Value"></abp-modal-header>
+        <abp-modal-body>
+            <dl class="tm-modal-context"><dt>@L["Teacher"]</dt><dd><strong>@Model.TeacherName</strong></dd></dl>
+            <input type="hidden" asp-for="Student.TeacherId" />
+            <abp-input asp-for="Student.FullName" label="@L["FullName"].Value" />
+            <div class="mb-3">
+                <label asp-for="Student.BirthDate" class="form-label">
+                    @L["BirthDate"].Value
+                </label>
+
+                <input type="date"
+                       id="Student_BirthDate"
+                       name="Student.BirthDate"
+                       class="form-control"
+                       value=""
+                       required />
+
+                <span asp-validation-for="Student.BirthDate"
+                      class="text-danger"></span>
+            </div>
+            <abp-input asp-for="Student.Email" label="@L["Email"].Value" />
+            <abp-input asp-for="Student.PhoneNumber" label="@L["PhoneNumber"].Value" />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

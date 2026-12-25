@@ -1,4 +1,8 @@
 ﻿using System.IO;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Extensions.DependencyInjection;
+using Volo.Abp.AspNetCore.Mvc.AntiForgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -20,6 +24,7 @@ using Volo.Abp.AspNetCore.Mvc.Localization;
 using Volo.Abp.AspNetCore.Mvc.UI;
 using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared;
+using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.LeptonXLite.Bundling;
 using Volo.Abp.Autofac;
@@ -38,8 +43,6 @@ using OpenIddict.Validation.AspNetCore;
 using Volo.Abp.TenantManagement.Web;
 using System;
 using System.Security.Cryptography.X509Certificates;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Extensions.DependencyInjection;
 using Volo.Abp.Account.Web;
 using Volo.Abp.AspNetCore.Mvc.UI.Bundling;
 using Volo.Abp.AspNetCore.Mvc.UI.Theme.Shared.Toolbars;
@@ -122,20 +125,28 @@ public class TeacherManagementWebModule : AbpModule
             Microsoft.IdentityModel.Logging.IdentityModelEventSource.LogCompleteSecurityArtifact = true;
         }
 
+
         if (!configuration.GetValue<bool>("AuthServer:RequireHttpsMetadata"))
         {
             Configure<OpenIddictServerAspNetCoreOptions>(options =>
             {
                 options.DisableTransportSecurityRequirement = true;
             });
-            
+
             Configure<ForwardedHeadersOptions>(options =>
             {
                 options.ForwardedHeaders = ForwardedHeaders.XForwardedProto;
                 options.KnownIPNetworks.Clear();
                 options.KnownProxies.Clear();
             });
+
+            // Allow antiforgery cookies for local HTTP testing.
+            Configure<AbpAntiForgeryOptions>(options =>
+            {
+                options.TokenCookie.SameSite = SameSiteMode.Lax;
+            });
         }
+
 
         if (hostingEnvironment.IsDevelopment())
         {
@@ -192,6 +203,20 @@ public class TeacherManagementWebModule : AbpModule
     {
         Configure<AbpBundlingOptions>(options =>
         {
+            options.StyleBundles.Add("TeacherManagement.Business", bundle =>
+            {
+                bundle.AddContributors(typeof(SharedThemeGlobalStyleContributor));
+                bundle.AddFiles("/teacher-management.css");
+            });
+
+            options.ScriptBundles.Add("TeacherManagement.Business", bundle =>
+            {
+                bundle.AddContributors(
+                    typeof(SharedThemeGlobalScriptContributor),
+                    typeof(TeacherManagementBusinessScriptContributor)
+                );
+            });
+
             options.StyleBundles.Configure(
                 LeptonXLiteThemeBundles.Styles.Global,
                 bundle =>
@@ -224,11 +249,30 @@ public class TeacherManagementWebModule : AbpModule
 
     private void ConfigureAuthentication(ServiceConfigurationContext context)
     {
-        context.Services.ForwardIdentityAuthenticationForBearer(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
-        context.Services.Configure<AbpClaimsPrincipalFactoryOptions>(options =>
+        var configuration = context.Services.GetConfiguration();
+
+        context.Services.ForwardIdentityAuthenticationForBearer(
+            OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+
+        context.Services.Configure<AbpClaimsPrincipalFactoryOptions>(
+            options =>
+            {
+                options.IsDynamicClaimsEnabled = true;
+            });
+
+        var googleClientId = configuration["Authentication:Google:ClientId"];
+        var googleClientSecret = configuration["Authentication:Google:ClientSecret"];
+
+        if (!string.IsNullOrWhiteSpace(googleClientId) &&
+            !string.IsNullOrWhiteSpace(googleClientSecret))
         {
-            options.IsDynamicClaimsEnabled = true;
-        });
+            context.Services.AddAuthentication()
+                .AddGoogle(options =>
+                {
+                    options.ClientId = googleClientId;
+                    options.ClientSecret = googleClientSecret;
+                });
+        }
     }
 
     private void ConfigureVirtualFileSystem(IWebHostEnvironment hostingEnvironment)
@@ -326,5 +370,14 @@ public class TeacherManagementWebModule : AbpModule
         app.UseAuditing();
         app.UseAbpSerilogEnrichers();
         app.UseConfiguredEndpoints();
+    }
+}
+
+public class TeacherManagementBusinessScriptContributor : BundleContributor
+{
+    public override void PostConfigureBundle(BundleConfigurationContext context)
+    {
+        // The business pages and their ABP extensions use the installed jQuery 4 APIs.
+        context.Files.Remove("/libs/jquery-migrate/jquery-migrate.js");
     }
 }

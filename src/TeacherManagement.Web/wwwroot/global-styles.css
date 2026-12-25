@@ -5,3 +5,48 @@
     --lpx-logo: url('images/logo/leptonxlite/logo-dark-thumbnail.png');
     background-position: left;
 }
+/* Google external login button */
+button[name="provider"][value="Google"] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    margin: 0 !important;
+    padding: 12px 16px;
+    background-color: #ffffff;
+    color: #3c4043;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: none;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+    /* Google logo */
+    button[name="provider"][value="Google"]::before {
+        content: "";
+        display: inline-block;
+        width: 22px;
+        height: 22px;
+        flex-shrink: 0;
+        background-image: url("/images/logo/google/google-logo.svg");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: contain;
+    }
+
+    /* Hover effect */
+    button[name="provider"][value="Google"]:hover {
+        background-color: #f8faff;
+        color: #3c4043;
+        border-color: #b8c9e8;
+    }
+
+    /* Active effect */
+    button[name="provider"][value="Google"]:active {
+        background-color: #e8f0fe;
+        color: #3c4043;
+    }

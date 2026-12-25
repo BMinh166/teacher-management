@@ -1,0 +1,37 @@
+@page
+@using TeacherManagement.Localization
+@using TeacherManagement.Permissions
+@using TeacherManagement.Web.Pages.Teachers
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Extensions.Localization
+@model IndexModel
+@inject IStringLocalizer<TeacherManagementResource> L
+@inject IAuthorizationService AuthorizationService
+@{
+    Layout = "/Pages/Shared/_TeacherManagementLayout.cshtml";
+    ViewBag.PageTitle = L["Menu:Teachers"].Value;
+}
+@section scripts
+{
+    <abp-script src="/Pages/Teachers/Index.js" />
+}
+<section class="tm-page">
+    <header class="tm-heading">
+        <h1>@L["Menu:Teachers"]</h1>
+        @if (await AuthorizationService.IsGrantedAsync(TeacherManagementPermissions.Teachers.Create))
+        {
+            <abp-button id="NewTeacherButton" text="@L["NewTeacher"].Value" icon="plus" button-type="Primary" />
+        }
+    </header>
+    <div class="tm-panel">
+        <form id="TeacherSearchForm" class="tm-search">
+            <label for="TeacherFilter" class="form-label">@L["FullName"]</label>
+            <div class="input-group">
+                <input id="TeacherFilter" type="search" class="form-control" placeholder="@L["SearchByFullName"].Value" />
+                <button type="submit" class="btn btn-outline-primary">@L["Search"]</button>
+            </div>
+        </form>
+        <p id="TeacherListError" class="alert alert-danger" role="alert" hidden>@L["ListLoadFailed"]</p>
+        <abp-table hoverable-rows="true" id="TeachersTable" />
+    </div>
+</section>

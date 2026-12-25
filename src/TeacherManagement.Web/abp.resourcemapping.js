@@ -3,5 +3,7 @@ module.exports = {
         
     },
     mappings: {
+        "@node_modules/jquery-migrate/dist/jquery-migrate.js":
+            "@libs/jquery-migrate/"
     }
 };

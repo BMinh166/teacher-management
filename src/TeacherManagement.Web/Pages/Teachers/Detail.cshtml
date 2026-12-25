@@ -1,0 +1,67 @@
+@page
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.Extensions.Localization
+@using TeacherManagement.Localization
+@using TeacherManagement.Permissions
+@model TeacherManagement.Web.Pages.Teachers.DetailModel
+@inject IStringLocalizer<TeacherManagementResource> L
+@inject IAuthorizationService AuthorizationService
+@{
+    Layout = "/Pages/Shared/_TeacherManagementLayout.cshtml";
+    var teacher = Model.Teacher;
+    ViewBag.PageTitle = teacher?.FullName ?? L["TeacherDetails"].Value;
+    var canListStudents = teacher is not null &&
+        await AuthorizationService.IsGrantedAsync(TeacherManagementPermissions.Students.Default);
+}
+@section scripts
+{
+    @if (canListStudents)
+    {
+        <abp-script src="/Pages/Teachers/Detail.js" />
+    }
+}
+<section class="tm-page">
+    <a class="tm-back" asp-page="/Teachers/Index"><i class="fa fa-arrow-left" aria-hidden="true"></i> @L["BackToTeachers"]</a>
+    @if (teacher is null)
+    {
+        <h1>@L["TeacherDetails"]</h1>
+        <p role="status">@L["TeacherUnavailable"]</p>
+    }
+    else
+    {
+        <h1>@teacher.FullName</h1>
+        <dl class="tm-panel tm-profile">
+            <div><dt>@L["Subject"]</dt><dd>@teacher.Subject</dd></div>
+            <div><dt>@L["BirthDate"]</dt><dd>@teacher.BirthDate.ToString("d")</dd></div>
+            <div><dt>@L["Email"]</dt><dd>@teacher.Email</dd></div>
+            <div><dt>@L["PhoneNumber"]</dt><dd>@teacher.PhoneNumber</dd></div>
+        </dl>
+        <section data-teacher-id="@teacher.Id" id="StudentsSection" aria-labelledby="StudentsHeading">
+            <header class="tm-heading">
+                <h2 id="StudentsHeading">@L["Students"]</h2>
+                @if (canListStudents && await AuthorizationService.IsGrantedAsync(TeacherManagementPermissions.Students.Create))
+                {
+                    <abp-button id="NewStudentButton" text="@L["NewStudent"].Value" icon="plus" button-type="Primary" />
+                }
+            </header>
+            @if (canListStudents)
+            {
+                <div class="tm-panel">
+                    <form id="StudentSearchForm" class="tm-search">
+                        <label for="StudentFilter" class="form-label">@L["FullName"]</label>
+                        <div class="input-group">
+                            <input id="StudentFilter" type="search" class="form-control" placeholder="@L["SearchByFullName"].Value" />
+                            <button type="submit" class="btn btn-outline-primary">@L["Search"]</button>
+                        </div>
+                    </form>
+                    <p id="StudentListError" class="alert alert-danger" role="alert" hidden>@L["ListLoadFailed"]</p>
+                    <abp-table hoverable-rows="true" id="StudentsTable" />
+                </div>
+            }
+            else
+            {
+                <p>@L["StudentAccessRequired"]</p>
+            }
+        </section>
+    }
+</section>

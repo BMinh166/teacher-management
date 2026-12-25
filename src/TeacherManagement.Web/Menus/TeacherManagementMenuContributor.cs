@@ -70,6 +70,16 @@ public class TeacherManagementMenuContributor : IMenuContributor
             )
         );
 
+        context.Menu.AddItem(
+            new ApplicationMenuItem(
+                TeacherManagementMenus.Teachers,
+                l["Menu:Teachers"],
+                url: "~/Teachers",
+                icon: "fa fa-chalkboard-user",
+                order: 1
+            ).RequirePermissions(TeacherManagementPermissions.Teachers.Default)
+        );
+
         return Task.CompletedTask;
     }
 }

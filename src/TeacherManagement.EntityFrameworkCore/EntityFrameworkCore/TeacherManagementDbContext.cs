@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Volo.Abp.AuditLogging.EntityFrameworkCore;
 using TeacherManagement.Authors;
+using TeacherManagement.Teachers;
 using TeacherManagement.Books;
 using Volo.Abp.BackgroundJobs.EntityFrameworkCore;
 using Volo.Abp.BlobStoring.Database.EntityFrameworkCore;
@@ -16,6 +17,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
+using TeacherManagement.Students;
 
 namespace TeacherManagement.EntityFrameworkCore;
 
@@ -30,8 +32,10 @@ public class TeacherManagementDbContext :
     /* Add DbSet properties for your Aggregate Roots / Entities here. */
 
     public DbSet<Author> Authors { get; set; }
+    public DbSet<Teacher> Teachers { get; set; }
 
     public DbSet<Book> Books { get; set; }
+    public DbSet<Student> Students { get; set; }
 
     #region Entities from the modules
 
@@ -93,6 +97,18 @@ public class TeacherManagementDbContext :
             b.Property(x => x.ShortBio).HasMaxLength(AuthorConsts.MaxShortBioLength);
         });
 
+        builder.Entity<Teacher>(b =>
+        {
+            b.ToTable(TeacherManagementConsts.DbTablePrefix + "Teachers",
+                TeacherManagementConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.FullName).IsRequired().HasMaxLength(TeacherConsts.MaxFullNameLength);
+            b.Property(x => x.BirthDate).IsRequired();
+            b.Property(x => x.Email).IsRequired().HasMaxLength(TeacherConsts.MaxEmailLength);
+            b.Property(x => x.PhoneNumber).IsRequired().HasMaxLength(TeacherConsts.MaxPhoneLength);
+            b.Property(x => x.Subject).IsRequired().HasMaxLength(TeacherConsts.MaxSubjectLength);
+        });
+
         builder.Entity<Book>(b =>
         {
             b.ToTable(TeacherManagementConsts.DbTablePrefix + "Books",
@@ -100,6 +116,22 @@ public class TeacherManagementDbContext :
             b.ConfigureByConvention(); //auto configure for the base class props
             b.Property(x => x.Name).IsRequired().HasMaxLength(128);
             b.HasOne<Author>().WithMany().HasForeignKey(x => x.AuthorId).IsRequired();
+        });
+
+        builder.Entity<Student>(b =>
+        {
+            b.ToTable(TeacherManagementConsts.DbTablePrefix + "Students",
+                TeacherManagementConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.FullName).IsRequired().HasMaxLength(StudentConsts.MaxFullNameLength);
+            b.Property(x => x.BirthDate).IsRequired();
+            b.Property(x => x.Email).IsRequired().HasMaxLength(StudentConsts.MaxEmailLength);
+            b.Property(x => x.PhoneNumber).IsRequired().HasMaxLength(StudentConsts.MaxPhoneLength);
+            b.HasOne<Teacher>()
+                .WithMany()
+                .HasForeignKey(x => x.TeacherId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         /* Configure your own tables/entities inside here */
