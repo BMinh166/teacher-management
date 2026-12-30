@@ -282,3 +282,10 @@ src/TeacherManagement.Blazor.Server.Tiered/Logs/*
 # IdentityServer temp files
 tempkey.rsa
 tempkey.jwk
+
+# Local environment variables and credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.key

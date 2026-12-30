@@ -1,0 +1,53 @@
+
+name: teacher-management-mkii
+
+services:
+  web:
+    image: teacher-management-mkii-web:1.3
+
+    ports:
+      - "8082:8080"
+
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ASPNETCORE_ENVIRONMENT: "Production"
+      App__SelfUrl: "http://localhost:8082"
+      App__HealthUiCheckUrl: "http://127.0.0.1:8080/health-status"
+      AuthServer__Authority: "http://localhost:8082"
+      AuthServer__RequireHttpsMetadata: "false"
+      ConnectionStrings__Default: "${DB_CONNECTION:?DB_CONNECTION is required}"
+      Authentication__Google__ClientId: "${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required}"
+      Authentication__Google__ClientSecret: "${GOOGLE_CLIENT_SECRET:?GOOGLE_CLIENT_SECRET is required}"
+
+    depends_on:
+      teacher-db:
+        condition: service_healthy
+
+  teacher-db:
+    image: postgres:18
+
+    ports:
+      - "5433:5432"
+
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD is required}"
+      POSTGRES_DB: "TeacherManagement"
+
+    volumes:
+      - type: bind
+        source: "D:/App/DockerData/TeacherManagement"
+        target: /var/lib/postgresql
+        bind:
+          create_host_path: false
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d TeacherManagement"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  kafka:
+    image: apache/kafka:4.0.0
+    ports:
+      - "127.0.0.1:9092:9092"
